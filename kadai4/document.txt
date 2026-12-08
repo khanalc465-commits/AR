@@ -1,0 +1,48 @@
+https://poly.pizza/m/wna54gOjL7 
+avatar.components.avatar.controls.getPose() to get position 
+robot position="-11 0 -3"
+position in city2
+robot in
+ map1 position="-103.467 0 -8.178"
+ map2 position=""
+ map3   position="90.585 -2.757 -6.081"
+        position="61 -2 -8"
+
+
+position="-28 0 2.935"
+ const waterLocation = {-82.09 0 17.375 };
+
+
+<a-entity
+        id="stair"
+        gltf-model="stair.glb"
+        position=""
+        rotation="1 -101 0"
+        scale="0.04 0.04 0.08"
+        walkable="enabled: true; autoAlign: false"
+      ></a-entity>
+
+      to see all map 
+      <a-entity
+        id="avatar"
+        gltf-model="robot.glb"
+        position="-123 0 -6"
+        rotation="0 -90 0"
+        scale="0.11 0.2 0.14"
+        avatar="
+    view: third;
+    avatarDirection: 180;
+    walk: Robot_Walking;
+    idle: Robot_Wave;
+    cameraFollow: true;
+    cameraOffset: 0 110 220;
+    lookHeight: 1.1;
+    moveSpeed: 1;
+    stepHeight: 1;
+    maxSlope: 45;
+    groundOffset: 0;
+    
+    solid
+  "
+      ></a-entity>
+
