@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>12/10 VR スターター</title>
+    <link rel="icon" href="data:," />
+    <script src="https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-master.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/projapayuri/aframe-vr-kit@v0.5.0/vr-kit.js"></script>
+  </head>
+
+  <body>
+    <a-scene>
+      <a-sky color="lightblue"></a-sky>
+      <a-entity
+        id="map3"
+        gltf-model="colorz_city.glb"
+        position="60.5 0.43 -8.2"
+        scale="8 8 8"
+        walkable
+      ></a-entity>
+      <a-entity
+        id="avatar"
+        gltf-model="robot.glb"
+        position="88.244 0.55 -6.760"
+        rotation="0 88.24 0"
+        scale="0.2 0.2 0.2"
+        avatar="
+                view:third;
+                avatarDirection:180;
+                walk: Robot_Walking;
+                idle: Robot_Wave;
+                cameraFollow:false;
+                moveSpeed: 1;
+            "
+      ></a-entity>
+      <a-entity
+        id="monster"
+        gltf-model="BUnny.glb"
+        position="68.0593 0.27 -14.9319"
+        scale="0.2 0.2 0.2"
+        avatar-motion="clip: CharacterArmature|Wave"
+      ></a-entity>
+    </a-scene>
+
+    <script>
+      const avatar = document.getElementById("avatar");
+      const monster = document.getElementById("monster");
+
+      const followDistance = 0.2;
+      const moveSpeed = 0.08;
+
+      let monsterX = 68.059;
+      let monsterZ = -14.931;
+      let currentAnimation = "Wave";
+      let lastPosition = null;
+      let bunnyFound = false;
+      let followStarted = false;
+
+      function moveMonster() {
+        const position = getPosition(avatar);
+
+        const angle = THREE.MathUtils.degToRad(
+          (avatar.object3D.rotation.y * 180) / Math.PI,
+        );
+
+        const targetX = position.x - Math.cos(angle) * 0.8;
+        const targetZ = position.z + Math.sin(angle) * 0.8;
+
+        const dx = targetX - monsterX;
+        const dz = targetZ - monsterZ;
+        const distance = Math.hypot(dx, dz);
+
+        if (distance < 2) followStarted = true;
+
+        const robotMoving =
+          lastPosition &&
+          Math.hypot(position.x - lastPosition.x, position.z - lastPosition.z) >
+            0.01;
+
+        lastPosition = { x: position.x, z: position.z };
+
+        if (followStarted && robotMoving && distance > followDistance) {
+          monsterX += (dx / distance) * moveSpeed;
+          monsterZ += (dz / distance) * moveSpeed;
+
+          monster.setAttribute("position", {
+            x: monsterX,
+            y: 0.6,
+            z: monsterZ,
+          });
+
+          monster.object3D.lookAt(position.x, 0.6, position.z);
+
+          if (currentAnimation !== "Walk") {
+            monster.setAttribute(
+              "avatar-motion",
+              "clip: CharacterArmature|Walk",
+            );
+            currentAnimation = "Walk";
+          }
+        } else if (currentAnimation !== "Wave") {
+          monster.setAttribute("avatar-motion", "clip: CharacterArmature|Wave");
+          currentAnimation = "Wave";
+        }
+      }
+      function findBunny() {
+        const p = getPosition(avatar);
+        const b = getPosition(monster);
+
+        if (!p || !b) return;
+
+        const distance = Math.hypot(p.x - b.x, p.z - b.z);
+
+        if (distance < 1 && !bunnyFound) {
+          bunnyFound = true;
+          alert("You found the bunny!");
+        }
+      }
+
+      setInterval(moveMonster, 20);
+      setInterval(findBunny, 200);
+    </script>
+  </body>
+</html>

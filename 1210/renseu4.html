@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>12/10 VR スターター</title>
+    <link rel="icon" href="data:," />
+    <script src="https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-master.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/projapayuri/aframe-vr-kit@v0.5.0/vr-kit.js"></script>
+  </head>
+
+  <body>
+    <a-scene>
+      <a-sky color="lightblue"></a-sky>
+      <a-plane
+        rotation="-90 0 0"
+        width="40"
+        height="40"
+        material="src: grid.svg; repeat: 40 40; roughness: 1"
+        walkable
+      ></a-plane>
+      <a-entity
+        id="avatar"
+        gltf-model="robot.glb"
+        position="0 0 0"
+        scale="0.2 0.2 0.2"
+        avatar="
+                view:third;
+                avatarDirection:180;
+                walk: Robot_Walking;
+                idle: Robot_Wave;
+                cameraFollow:false;
+                moveSpeed: 1;
+            "
+      ></a-entity>
+      <a-entity
+        id="monster"
+        gltf-model="monster.glb"
+        position="0 1 -4"
+        scale="0.2 0.2 0.2"
+        avatar-motion="clip:flying_Idle:"
+      ></a-entity>
+    </a-scene>
+
+    <script>
+      const avatar = document.getElementById("avatar");
+      const monster = document.getElementById("monster");
+
+      let dead = false;
+      function checkMonster() {
+        if (
+          dead === false &&
+          monsterDead === false &&
+          isNear(avatar, monster, 1.3)
+        ) {
+          dead = true;
+          avatar.setAttribute("avatar", "endblend", false);
+          avatar.setAttribute(
+            "avatar-motion",
+            "clip:RobotDeath;loop:once;clampWhenFinished:true;",
+          );
+          const deathSound = new Audio("death.mp3");
+          deathSound.play();
+        }
+      }
+      setInterval(checkMonster, 100);
+
+      let monsterX = -4;
+      let monsterZ = -6;
+      let friend = false;
+      function moveMonester() {
+        if (isNear(avatar, monster, 3)) {
+          friend = true;
+        }
+        if (friend === false && isNear(avatar, monster, 1.6) === false) {
+          const position = getPosition(avatar);
+          if (monsterX < position.x) monsterX = monsterX + 0.02;
+          if (monsterX > position.x) monsterX = monsterX - 0.02;
+          if (monsterZ < position.z) monsterZ = monsterZ + 0.02;
+          if (monsterZ > position.z) monsterZ = monsterZ - 0.02;
+          monster.setAttribute("position", { x: monsterX, y: 0, z: monsterZ });
+          monster.object3D.lookAt(position.x, 0, position.z);
+        }
+      }
+      setInterval(moveMonester, 5);
+    </script>
+  </body>
+</html>
